@@ -79,12 +79,12 @@ export function forecastMonthEnd(byDay, absences, now = new Date(), liveDiff = 0
   return { saldo, avg, rest, value: Math.round(saldo + avg * rest), monthEnd: last };
 }
 
-/** Kleine Statistiken über alle abgeschlossenen Tage */
+/** Kleine Statistiken über alle abgeschlossenen Tage (heute zählt, sobald ausgestempelt) */
 export function workStats(byDay, absences, now = new Date()) {
   const today = dayKey(now);
   const days = [];
   for (const d of byDay.keys()) {
-    if (d < CONFIG.startDate || d >= today) continue;
+    if (d < CONFIG.startDate || d > today) continue;
     const r = dayRecord(d, byDay, absences, now);
     if (!r.in || r.open) continue;
     days.push(r);
@@ -97,12 +97,13 @@ export function workStats(byDay, absences, now = new Date()) {
   const latest = done.length ? by((r) => minOfDay(r.out), (a, b) => a > b) : null;
   const longest = by((r) => r.total, (a, b) => a > b);
   const avg = (arr) => Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
-  // Serie: Arbeitstage in Folge (rückwärts ab gestern) ohne vergessenes Ausstempeln / Korrektur
+  // Serie: Arbeitstage in Folge (rückwärts ab heute, falls schon ausgestempelt) ohne vergessenes Ausstempeln / Korrektur
   let streak = 0;
-  for (let d = addDays(today, -1); d >= CONFIG.startDate; d = addDays(d, -1)) {
+  for (let d = today; d >= CONFIG.startDate; d = addDays(d, -1)) {
     const t = dayTargets(d, absences);
     if (!t.soll || t.credit) continue;
     const r = dayRecord(d, byDay, absences, now);
+    if (d === today && (!r.in || r.open)) continue;
     if (!r.in || r.incomplete || r.manualIn || r.manualOut) break;
     streak++;
   }
