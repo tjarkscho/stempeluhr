@@ -39,7 +39,7 @@ const DICT = {
     appName: 'Stempeluhr', fileWeek: 'Arbeitszeitnachweis', fileKw: 'KW', fileMonth: 'Arbeitszeit', fileYear: 'Arbeitszeit',
     fileExp: 'Spesen', fileReceipts: 'Belege', fileReceipt: 'Beleg', fileDraft: 'Zwischenstand',
     expSaved: 'Beleg gespeichert', expAdded: (v) => `Beleg über CHF ${v} gespeichert`,
-    calendar: 'Ferienkalender', settings: 'Einstellungen', logout: 'Abmelden',
+    calendar: 'Ferienkalender', settings: 'Einstellungen', logout: 'Abmelden', menu: 'Menü',
     stateOff: 'Ausgestempelt', stateNone: 'Nicht eingestempelt', stateWork: 'Arbeitet', stateBreak: 'Pause',
     clockIn: 'Einstempeln', clockOut: 'Ausstempeln', pause: 'Pause', pauseEnd: 'Pause beenden',
     bioTitle: 'Face ID', bioText: 'App mit Face ID sperren', bioOn: 'Face ID ist aktiv',
@@ -169,7 +169,7 @@ const DICT = {
     appName: 'Timbreuse', fileWeek: 'Releve_des_heures', fileKw: 'S', fileMonth: 'Heures', fileYear: 'Heures',
     fileExp: 'Note_de_frais', fileReceipts: 'Justificatifs', fileReceipt: 'Justificatif', fileDraft: 'Etat_intermediaire',
     expSaved: 'Justificatif enregistré', expAdded: (v) => `Justificatif de CHF ${v} enregistré`,
-    calendar: 'Calendrier des vacances', settings: 'Réglages', logout: 'Déconnexion',
+    calendar: 'Calendrier des vacances', settings: 'Réglages', logout: 'Déconnexion', menu: 'Menu',
     stateOff: 'Sortie timbrée', stateNone: 'Pas timbré', stateWork: 'Au travail', stateBreak: 'Pause',
     clockIn: 'Timbrer l’entrée', clockOut: 'Timbrer la sortie', pause: 'Pause', pauseEnd: 'Fin de pause',
     bioTitle: 'Face ID', bioText: 'Verrouiller l’app avec Face ID', bioOn: 'Face ID activé',
@@ -271,7 +271,7 @@ const browserFr = typeof navigator !== 'undefined' && /^fr/i.test(navigator.lang
 
 export const prefs = {
   lang: saved.lang === 'fr' || saved.lang === 'de' ? saved.lang : (browserFr ? 'fr' : 'de'),
-  theme: 'glas', // immer Glas, hell/dunkel automatisch wie das Gerät
+  theme: 'auto', // NPS-Design, hell/dunkel automatisch wie das Gerät
   money: saved.money === 'chf' ? 'chf' : 'time',   // Saldo in Stunden oder Franken
   gauge: ['ring', 'glas', 'zeit', 'schlicht'].includes(saved.gauge) ? saved.gauge : 'ring',   // Darstellung der Arbeitszeit
   bg: saved.bg === 'klassisch' ? 'klassisch' : 'weich',             // Hintergrund
@@ -292,8 +292,9 @@ export function applyPrefs() {
     : prefs.theme === 'glas' ? (mq?.matches ? 'glas-dunkel' : 'glas-hell') : prefs.theme;   // Glas: hell/dunkel wie das Gerät
   const icon = ICON_OF[theme] || theme;
   document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.ui = 'nps';
   document.documentElement.lang = prefs.lang === 'fr' ? 'fr-CH' : 'de-CH';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#b51d2a');   // rotes Band oben
   // Icons passend zum Farbschema
   const base = import.meta.env.BASE_URL;
   document.querySelector('link[rel="icon"]')?.setAttribute('href', `${base}favicon-rot.png?v=8`);
