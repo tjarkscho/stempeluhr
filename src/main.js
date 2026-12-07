@@ -500,11 +500,12 @@ function viewStamp() {
     ${stampControl('out', 'stop', L.clockOut, L.slideOut)}`;
 
   const pend = queue().length;
-  return `
+  return `<div class="bandhead">
+  <div class="greet"><h2>${L.greet(hr)}, ${esc(name)}</h2>${endTxt ? `<p>${endTxt}</p>` : ''}</div>
   ${pend ? `<div class="offline">${ICON.cloud}<span>${T().pending(pend)}</span></div>` : ''}
   ${forgot ? `<div class="warn" data-act="edit" data-day="${forgot}">${ICON.warn}<span>${L.forgot(fmtDate(forgot))}</span></div>` : ''}
   ${S.backup?.dir && S.backup.due ? `<div class="offline bk-due" data-act="backup">${ICON.download}<span>${L.bkDue}</span></div>` : ''}
-  <div class="greet"><h2>${L.greet(hr)}, ${esc(name)}</h2>${endTxt ? `<p>${endTxt}</p>` : ''}</div>
+  </div>
   <section class="card hero">
     <div class="state s-${st.state}"><span class="dot"></span>${stateTxt}</div>
     ${gauge(st, Math.max(0, t.soll - t.credit), L, now, endTs)}
@@ -565,11 +566,11 @@ function viewWeek() {
   const done = addDays(m, 6) < today;
   const rep = S.reports.find((r) => r.week_start === m);
   return `
-  <div class="weeknav">
+  <div class="bandhead"><div class="weeknav">
     <button class="icon" data-act="wprev">${ICON.prev}</button>
     <div><b>${L.week} ${w.week} / ${w.year}</b><small>${fmtDate(w.monday)} – ${fmtDate(w.sunday)}</small></div>
     <button class="icon" data-act="wnext" ${isCurrent ? 'disabled' : ''}>${ICON.next}</button>
-  </div>
+  </div></div>
   <section class="card pad0">
     <table class="week">
       <thead><tr><th>${L.day}</th><th>${L.in}</th><th>${L.out}</th><th>${L.pause}</th><th class="r">${L.total}</th></tr></thead>
@@ -593,7 +594,7 @@ function viewWeek() {
 function viewArchive() {
   const L = T();
   const tab = (v, l) => `<button type="button" class="${S.archTab === v ? 'on' : ''}" data-act="arch" data-v="${v}">${l}</button>`;
-  const tabs = `<div class="seg seg4" data-seg="arch"><span class="ind"></span>${tab('weeks', L.archWeeks)}${tab('months', L.archMonths)}${tab('years', L.archYears)}${tab('stats', L.archStats)}</div>`;
+  const tabs = `<div class="bandhead"><div class="greet"><h2>${L.tabArchive}</h2></div><div class="seg seg4" data-seg="arch"><span class="ind"></span>${tab('weeks', L.archWeeks)}${tab('months', L.archMonths)}${tab('years', L.archYears)}${tab('stats', L.archStats)}</div></div>`;
   if (S.archTab === 'months' || S.archTab === 'years') return tabs + viewPeriods(L);
   if (S.archTab === 'stats') return tabs + viewStats(L);
   if (!S.reports.length) return tabs + `<section class="card"><p>${L.archiveEmpty}</p></section>`;
@@ -1469,11 +1470,11 @@ function viewExpenses() {
     : ym === curYm ? L.expSheetOn(fmtDate(lwd)) : ym < curYm ? (items.length ? L.expSheetSoon : '') : '';
   const cats = CATEGORIES.filter((c) => tot.byCat[c] > 0);
   return `
-  <div class="weeknav">
+  <div class="bandhead"><div class="weeknav">
     <button class="icon" data-act="expprev">${ICON.prev}</button>
     <div><b>${monthLabel(ym)}</b><small>${L.expCount(items.length)}</small></div>
     <button class="icon" data-act="expnext" ${ym >= curYm ? 'disabled' : ''}>${ICON.next}</button>
-  </div>
+  </div></div>
   <section class="card exp-sum">
     <div class="exp-total"><span>CHF</span>${fmtChf(tot.total)}</div>
     ${sub ? `<p class="exp-sub">${sub}</p>` : ''}
@@ -1963,10 +1964,12 @@ function render() {
   const active = document.activeElement?.dataset?.ed ? { ed: document.activeElement.dataset.ed, i: document.activeElement.dataset.i } : null;
   const noteFocus = document.activeElement?.dataset?.note || (document.activeElement?.dataset?.ednote ? 'ed' : null);
   app.innerHTML = `
-  <header><div class="hleft"><img class="hlogo" src="${import.meta.env.BASE_URL}logo.png" alt="Net Powersafe SA" />${loginDial('mini')}</div><div>
-    <button class="icon" data-act="drawer" title="${L.calendar}" aria-label="${L.calendar}">${ICON.cal}</button>
-    <button class="icon" data-act="settings" title="${L.settings}" aria-label="${L.settings}">${ICON.gear}</button>
-    <button class="icon" data-act="logout" title="${L.logout}" aria-label="${L.logout}">${ICON.out}</button></div></header>
+  <header><div class="hleft"><img class="hlogo" src="${import.meta.env.BASE_URL}logo.png" alt="Net Powersafe SA" />${loginDial('mini')}</div><div class="hright">
+    <button class="menubtn" data-act="menu" title="${L.menu}" aria-label="${L.menu}" aria-haspopup="menu">${esc((CONFIG.employee || '?').trim().charAt(0).toUpperCase())}</button>
+    <div class="hmenu" role="menu">
+    <button class="mi" role="menuitem" data-act="drawer">${ICON.cal}<span>${L.calendar}</span></button>
+    <button class="mi" role="menuitem" data-act="settings">${ICON.gear}<span>${L.settings}</span></button>
+    <button class="mi mi-out" role="menuitem" data-act="logout">${ICON.out}<span>${L.logout}</span></button></div></div></header>
   <main><div class="pager">${VIEWS.map((v) => `<section class="page ${v === S.view ? 'active' : ''}"><div class="page-in">${viewOf(v)}</div></section>`).join('')}</div></main>
   <nav><div class="tabbar"><span class="ind"></span>${tab('stamp', L.tabStamp)}${tab('week', L.tabWeek)}${tab('expenses', L.tabExp)}${tab('archive', L.tabArchive)}</div></nav>
   ${S.editor ? viewEditor() : ''}
@@ -2018,6 +2021,10 @@ app.addEventListener('change', (e) => {
 
 app.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
+  // Menü oben rechts: Tippen auf den Kreis öffnet/schliesst, jeder andere Tipp schliesst es
+  const hdr = app.querySelector('header');
+  if (el?.dataset.act === 'menu') { hdr?.classList.toggle('mopen'); return; }
+  if (hdr?.classList.contains('mopen')) { hdr.classList.remove('mopen'); if (!el?.closest('.hmenu')) return; }
   if (!el) return;
   const a = el.dataset.act;
   // Klick im Sheet soll das Modal nicht schliessen
