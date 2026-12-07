@@ -821,8 +821,8 @@ html[data-ui="nps"] .mi-out svg { color: var(--neg); }
 
 /* das Band läuft unter dem Seitenkopf weiter, die erste Karte ragt hinein */
 html[data-ui="nps"] .page-in { padding-top: 0; }
-html[data-ui="nps"] .bandhead { background: var(--band); color: #fff; padding: 8px 0 46px; margin-bottom: -32px;
-  box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+/* volle Breite über negative Ränder (kein Schatten-Trick): bleibt in seiner eigenen Seite, auch beim Tab-Wechsel */
+html[data-ui="nps"] .bandhead { background: var(--band); color: #fff; margin: 0 calc(50% - 50vw) -32px; padding: 8px calc(50vw - 50%) 46px; }
 html[data-ui="nps"] .bandhead + * { position: relative; }
 html[data-ui="nps"] .bandhead .greet { padding: 4px 2px 6px; }
 html[data-ui="nps"] .bandhead .greet h2 { color: #fff; }
