@@ -777,3 +777,102 @@ html[data-theme="glas-hell"] :is(div.sheet, aside.drawer) { --g-solid: rgba(246,
 html[data-theme^="glas"] :is(div.sheet, aside.drawer) { background: var(--g-fill), var(--g-solid); }
 /* Fenster scrollt: der Lichtrand (::after) würde mitscrollen und als Strich mitten im Inhalt stehen -> weglassen */
 html[data-theme^="glas"] div.sheet::after { content: none; }
+
+/* ================= NPS-Design: rotes Band oben, ruhige flache Karten, hell/dunkel wie das Gerät ================= */
+html[data-ui="nps"] { --band: #b51d2a; --band2: #a01825; --r-card: 20px; }
+html[data-ui="nps"][data-theme="weiss"] {
+  --bg: #f2f3f5; --card: #fff; --text: #15171b; --muted: #6b717c; --line: #e6e8ec;
+  --accent: #c8202f; --btntext: #fff; --go: #1f9d55; --stop: #c8202f; --pause: #c07a12;
+  --pos: #1f9d55; --neg: #c8202f; --ring: #1f9d55; --ring-over: #c8202f;
+  --shadow: 0 1px 2px rgba(20,25,35,.04), 0 6px 22px rgba(40,10,15,.07);
+}
+html[data-ui="nps"][data-theme="dunkel"] {
+  --bg: #121317; --card: #1b1d22; --text: #eef0f4; --muted: #8d929c; --line: #272a31;
+  --accent: #ef5350; --btntext: #fff; --go: #2fa862; --stop: #d32f3c; --pause: #c98a1e;
+  --pos: #4fd07f; --neg: #ff6b6b; --ring: #34c26b; --ring-over: #ff5a5f;
+  --shadow: 0 8px 28px rgba(0,0,0,.28);
+}
+html[data-ui="nps"] body { background: var(--bg); }
+
+/* Kopfzeile im Rot, Logo weiss, Menü-Kreis rechts */
+html[data-ui="nps"] header { background: var(--band); border: 0; color: #fff; padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 8px; }
+html[data-ui="nps"] .hlogo { filter: brightness(0) invert(1); }
+html[data-ui="nps"] .hclock { color: rgba(255,255,255,.82); }
+html[data-ui="nps"] header .hright { position: relative; }
+.menubtn { display: none; }
+html[data-ui="nps"] .menubtn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1.6px solid rgba(255,255,255,.8); background: rgba(255,255,255,.08); color: #fff; font-weight: 650; font-size: 15px;
+  transition: background .2s, transform .35s var(--ease); }
+html[data-ui="nps"] .menubtn:active { transform: scale(.92); }
+html[data-ui="nps"] header.mopen .menubtn { background: #fff; color: var(--band); }
+.hmenu { display: none; }
+html[data-ui="nps"] .hmenu { display: block; position: absolute; right: 0; top: calc(100% + 10px); min-width: 210px; padding: 6px;
+  background: var(--card); color: var(--text); border-radius: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.22), 0 0 0 1px var(--line);
+  transform-origin: top right; transform: scale(.92) translateY(-4px); opacity: 0; pointer-events: none; visibility: hidden;
+  transition: transform .22s var(--ease), opacity .18s, visibility 0s .22s; z-index: 20; }
+html[data-ui="nps"] header.mopen .hmenu { transform: none; opacity: 1; pointer-events: auto; visibility: visible; transition: transform .22s var(--ease), opacity .18s; }
+html[data-ui="nps"] .mi { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 11px 12px; border-radius: 11px;
+  font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; color: var(--text); }
+html[data-ui="nps"] .mi svg { color: var(--muted); flex: none; }
+html[data-ui="nps"] .mi:hover, html[data-ui="nps"] .mi:active { background: var(--bg); }
+html[data-ui="nps"] .mi-out { border-top: 1px solid var(--line); border-radius: 0 0 11px 11px; margin-top: 4px; color: var(--neg); }
+html[data-ui="nps"] .mi-out svg { color: var(--neg); }
+@media (prefers-reduced-motion: reduce) { html[data-ui="nps"] .hmenu { transition: none; } }
+
+/* das Band läuft unter dem Seitenkopf weiter, die erste Karte ragt hinein */
+html[data-ui="nps"] .page-in { padding-top: 0; }
+html[data-ui="nps"] .bandhead { background: var(--band); color: #fff; padding: 8px 0 46px; margin-bottom: -32px;
+  box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
+html[data-ui="nps"] .bandhead + * { position: relative; }
+html[data-ui="nps"] .bandhead .greet { padding: 4px 2px 6px; }
+html[data-ui="nps"] .bandhead .greet h2 { color: #fff; }
+html[data-ui="nps"] .bandhead .greet p { color: rgba(255,255,255,.8); }
+html[data-ui="nps"] .bandhead .weeknav { margin: 0; }
+html[data-ui="nps"] .bandhead .weeknav b { color: #fff; }
+html[data-ui="nps"] .bandhead .weeknav small { color: rgba(255,255,255,.75); }
+html[data-ui="nps"] .bandhead .icon { color: #fff; }
+html[data-ui="nps"] .bandhead .icon:disabled { opacity: .35; }
+html[data-ui="nps"] .bandhead :is(.offline, .warn) { background: rgba(255,255,255,.14); color: #fff; margin: 10px 0 0; }
+html[data-ui="nps"] .bandhead :is(.offline, .warn) svg { color: #fff; }
+html[data-ui="nps"] .bandhead .seg { background: rgba(0,0,0,.16); border: 0; border-radius: 12px; margin-top: 8px; }
+html[data-ui="nps"] .bandhead .seg button { color: rgba(255,255,255,.82); }
+html[data-ui="nps"] .bandhead .seg button.on { color: var(--band); }
+html[data-ui="nps"] .bandhead .seg .ind { background: #fff; background-clip: padding-box; border: 3px solid transparent; border-radius: 12px; }
+html[data-ui="nps"] .bandhead .seg4 { margin-bottom: 0; }
+
+/* Karten und Kacheln: flach, ruhig */
+html[data-ui="nps"] .card { border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+html[data-ui="nps"][data-theme="weiss"] .card { border-color: transparent; }
+html[data-ui="nps"] :is(.stats > div) { border-radius: 16px; box-shadow: var(--shadow); }
+html[data-ui="nps"][data-theme="weiss"] .stats > div { border-color: transparent; }
+/* Heute / Woche / Saldo als ein Streifen mit Trennlinien */
+html[data-ui="nps"] .balance { gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+html[data-ui="nps"][data-theme="weiss"] .balance { border-color: transparent; }
+html[data-ui="nps"] .balance > div { background: none; border: 0; border-radius: 0; }
+html[data-ui="nps"] .balance > div + div { border-left: 1px solid var(--line); }
+html[data-ui="nps"] .state { background: none; padding: 0; font-size: 14px; color: var(--muted); }
+html[data-ui="nps"] .big { border-radius: 999px; padding: 18px; font-size: 19px; font-weight: 650; }
+html[data-ui="nps"] .btn { border-radius: 12px; }
+html[data-ui="nps"] .seg { border-radius: 12px; }
+
+/* Navigation: flache Leiste, aktiver Tab mit rotem Strich */
+html[data-ui="nps"] nav { background: var(--card); border-top: 1px solid var(--line); }
+html[data-ui="nps"] nav button { color: var(--muted); font-weight: 500; }
+html[data-ui="nps"] nav button.on { color: var(--text); font-weight: 650; }
+html[data-ui="nps"] .tabbar .ind { background: none; height: 3px; }
+html[data-ui="nps"] .tabbar .ind::after { content: ''; position: absolute; left: 50%; top: 0; width: 24px; height: 3px; margin-left: -12px; border-radius: 0 0 3px 3px; background: var(--band); }
+html[data-ui="nps"][data-theme="dunkel"] .tabbar .ind::after { background: #ef5350; }
+html[data-ui="nps"] header .dial-mini { filter: brightness(0) invert(1); opacity: .85; }
+html[data-ui="nps"][data-theme="dunkel"] .btn:not(.ghost) { background: #c8202f; color: #fff; }
+html[data-ui="nps"][data-theme="dunkel"] .seg:not(.seg4) .ind, html[data-ui="nps"][data-theme="dunkel"] .seg4:not(.bandhead .seg4) .ind { background: #c8202f; }
+/* Knöpfe gedämpft (V2) */
+html[data-ui="nps"] .big.stop { background: #8f2a33; color: #fff; }
+html[data-ui="nps"][data-theme="weiss"] .big.stop { background: #a8323c; }
+html[data-ui="nps"] .big.go { background: #2f6e48; color: #fff; }
+html[data-ui="nps"][data-theme="weiss"] .big.go { background: #2f7d50; }
+html[data-ui="nps"] .big.pause { background: #2b2e35; color: #e6e8ec; }
+html[data-ui="nps"][data-theme="weiss"] .big.pause { background: #e4e6ea; color: #15171b; }
+html[data-ui="nps"] .slider.stop { --sc: #8f2a33; } html[data-ui="nps"][data-theme="weiss"] .slider.stop { --sc: #a8323c; }
+html[data-ui="nps"] .slider.go { --sc: #2f6e48; } html[data-ui="nps"][data-theme="weiss"] .slider.go { --sc: #2f7d50; }
+/* Zahlen neutral: Vorzeichen zeigt plus/minus, Farbe bleibt ruhig (Diagramme behalten ihre Farben) */
+html[data-ui="nps"] :is(b, span, td, div, small, strong).pos, html[data-ui="nps"] :is(b, span, td, div, small, strong).neg { color: var(--text); }
